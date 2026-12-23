@@ -26,7 +26,9 @@ def run_monitoring_cycle(skip_alerts=False):
 
         # Detect changes
         logger.info("\n🔍 Checking for significant changes...")
-        alerts = detect_changes(markets, threshold_percent = config.CHANGE_THRESHOLD_PERCENT) 
+        alerts = detect_changes(markets,
+                                threshold_usd=config.SPIKE_THRESHOLD_USD,
+                                max_age_minutes=config.CHECK_INTERVAL_MINUTES * 2)
         logger.info(f"✓ Found {len(alerts)} alerts")
 
         # Send alerts
@@ -39,7 +41,7 @@ def run_monitoring_cycle(skip_alerts=False):
                     logger.debug(f"Alert {i}/{len(alerts)} sent: {alert['title'][:50]}...")
                 else:
                     logger.warning(f"Failed to send alert {i}/{len(alerts)}")
-                time.sleep(1) # Rate limit - no spam
+                time.sleep(3) # Telegram allows about 20 messages a minute per group
         elif skip_alerts:
             logger.info("\n Skipping alerts (first run - populating database)")
             
@@ -80,7 +82,7 @@ def main():
     
     logger.info("\nConfiguration:")
     logger.info(f" Check interval: {config.CHECK_INTERVAL_MINUTES} minutes")
-    logger.info(f" Change threshold: {config.CHANGE_THRESHOLD_PERCENT}%")
+    logger.info(f" Spike threshold: ${config.SPIKE_THRESHOLD_USD:,}")
     logger.info(f" Markets monitored: {config.MARKETS_TO_FETCH}")
     logger.info("\nPress Ctrl+C to stop\n")
 

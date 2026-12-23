@@ -13,12 +13,15 @@ def fetch_all_markets(limit = 100, closed=None, order="desc"):
             "offset": offset,
             "closed": "false",
             "open": "true", 
+            "tag_slug": "sports",
+            "order": "volume24hr",
+            "ascending": "false",
         }
 
         if closed is not None:
             params["closed"] = closed
         
-        response = requests.get(url, params=params)
+        response = requests.get(url, params=params, timeout=30)
         if response.status_code != 200:
             print(f"Error: {response.status_code}")
             break
@@ -38,4 +41,14 @@ def fetch_all_markets(limit = 100, closed=None, order="desc"):
 
     return all_markets
 
-
+def fetch_event(slug):
+    """Fetch a single event by its slug, None if unavailable"""
+    try:
+        response = requests.get("https://gamma-api.polymarket.com/events",
+                                params={"slug": slug}, timeout=30)
+        response.raise_for_status()
+        data = response.json()
+        return data[0] if data else None
+    except requests.RequestException as e:
+        print(f"Error fetching event {slug}: {e}")
+        return None

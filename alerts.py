@@ -1,4 +1,5 @@
 import os
+import time
 import requests
 from dotenv import load_dotenv
 
@@ -18,8 +19,13 @@ def send_telegram_alert(message: str) -> bool:
     }
     
     try:
-        response = requests.post(url, json=payload)
-        
+        response = requests.post(url, json=payload, timeout=30)
+
+        if response.status_code == 429:
+            # Rate limited: wait as long as Telegram asks, then retry once
+            time.sleep(response.json().get("parameters", {}).get("retry_after", 30))
+            response = requests.post(url, json=payload, timeout=30)
+
         if response.status_code == 200:
             print("✓ Alert sent to Telegram")
             return True

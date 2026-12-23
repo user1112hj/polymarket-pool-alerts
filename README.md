@@ -4,26 +4,23 @@ A Python bot that monitors Polymarket prediction markets and sends Telegram aler
 
 ## Features
 
-- 🔍 Monitors 500+ Polymarket markets every 30 minutes
-- 📊 Tracks liquidity and volume changes over time
-- 📱 Sends Telegram notifications for significant market movements
-- 💾 Persists market data in SQLite for historical tracking
-- 🤖 Runs 24/7 
-- 📝 Comprehensive logging for monitoring and debugging
+- 🔍 Monitors the 500 busiest sports events on Polymarket every 30 minutes
+- 🏆 Sports only (crypto, politics, pop culture and weather are ignored)
+- 📊 Alerts when volume or liquidity grows by at least $5,000 between checks
+- 📱 Sends Telegram messages in Bulgarian with the favourite, decimal odds and link
+- 💾 Persists snapshots in SQLite
 
-## How It Works
+## Alert Format
 
-1. **Fetches** current market data from Polymarket's Gamma API
-2. **Compares** to previous snapshots stored in SQLite
-3. **Detects** significant changes (default: 50% threshold)
-4. **Alerts** via Telegram when changes exceed threshold
-5. **Saves** current snapshot for next comparison
+```
+🌊 СКОК В ОБЕМА: +$12,500
+🏆 Мач: Thunder vs. Pelicans
+👑 Водещ изход: Thunder
+📊 Коефициент: 1.77
+🔗 https://polymarket.com/event/nba-okc-nop-2026-12-23
+```
 
-## Alert Types
-
-- **🆕 New Markets**: Markets with >$50k initial liquidity
-- **📈 Liquidity Changes**: Significant increases/decreases in available liquidity
-- **📊 Volume Changes**: Unusual trading activity spikes
+A liquidity-only spike is headed `СКОК В ЛИКВИДНОСТТА`.
 
 ## Requirements
 
@@ -138,13 +135,9 @@ tail -f ~/polymarket-pool-alerts/bot.log
 Edit `config.py` to customize:
 ```python
 CHECK_INTERVAL_MINUTES = 30  # How often to check
-CHANGE_THRESHOLD_PERCENT = 50  # Alert threshold
-MARKETS_TO_FETCH = 500  # Number of markets to monitor
+SPIKE_THRESHOLD_USD = 5000  # Alert threshold in dollars
+MARKETS_TO_FETCH = 500  # Number of sports events to monitor
 ```
-
-Or adjust thresholds in `monitor.py`:
-- New market liquidity threshold (default: $50k)
-- Change detection logic
 
 ## Project Structure
 ```
@@ -187,8 +180,6 @@ uv run pytest -v
 
 ## Possible Future Improvements
 
-- [ ] Add market category filtering (Politics, Crypto, Sports)
-- [ ] Include Polymarket URLs in alerts
 - [ ] Configurable thresholds per category
 - [ ] Daily summary instead of real-time alerts
 - [ ] Web dashboard for monitoring
